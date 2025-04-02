@@ -3,9 +3,8 @@ import json
 import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta, timezone
-from  token_generate import build_jwt 
+from token_generate import build_jwt 
 import time
-
 
 
 class CoinbaseBTCStrategy:
@@ -27,9 +26,9 @@ class CoinbaseBTCStrategy:
         }
 
         self.RATE_LIMITS = {
-        'public': 10,     # Requests per second
-        'private': 5,     # Requests per second
-        'ohlcv': 300      # Max historical candles per call
+            'public': 10,     # Requests per second
+            'private': 5,     # Requests per second
+            'ohlcv': 300      # Max historical candles per call
         }
         self.last_request_time = None
 
@@ -72,37 +71,38 @@ class CoinbaseBTCStrategy:
         elif "orders" in endpoint:
             self.set_token_headers(self.jwt_token_orders)
     
-
         conn = http.client.HTTPSConnection(self.base_url)
         
-        print(method, endpoint, payload, self.headers)
-        # try:
-        conn.request(method, endpoint, payload, self.headers)
-        res = conn.getresponse()
+        print(f"{method} {endpoint} {payload}")
         
-        if res.status == 429:  # Too Many Requests
-            retry_after = int(res.headers.get("Retry-After", 1))  # Default to 1 second if not provided
-            print(f"Rate limit hit. Retrying after {retry_after} seconds...")
-            time.sleep(retry_after)
-            return self.make_request(method, endpoint, payload)  # Retry the request
+        try:
+            conn.request(method, endpoint, payload, self.headers)
+            res = conn.getresponse()
+            
+            if res.status == 429:  # Too Many Requests
+                retry_after = int(res.headers.get("Retry-After", 1))  # Default to 1 second if not provided
+                print(f"Rate limit hit. Retrying after {retry_after} seconds...")
+                time.sleep(retry_after)
+                return self.make_request(method, endpoint, payload)  # Retry the request
 
-        if res.status >= 400:
-        
-            raise Exception(f"HTTP Error {res.status}: {res.reason}")
+            if res.status >= 400:
+                error_data = res.read().decode("utf-8")
+                print(f"HTTP Error {res.status}: {res.reason}")
+                print(f"Error details: {error_data}")
+                conn.close()
+                raise Exception(f"HTTP Error {res.status}: {res.reason}")
+            
+            data = res.read().decode("utf-8")
+            conn.close()
+            return json.loads(data)
 
-        
-        data = res.read().decode("utf-8")
-        
-        conn.close()
-        return json.loads(data)
-
-        # except Exception as e:
-        #     print(f"Error during API request: {e}")
-        #     conn.close()
-        #     raise
+        except Exception as e:
+            print(f"Error during API request: {e}")
+            conn.close()
+            raise
 
 
-    def get_historical_data(self, product_id="BTC-USD", granularity="SIX_HOUR",limit=300):
+    def get_historical_data(self, product_id="BTC-USD", granularity="SIX_HOUR", limit=300):
         
         max_candles = self.RATE_LIMITS['ohlcv']
         if limit > max_candles:
@@ -119,29 +119,37 @@ class CoinbaseBTCStrategy:
 
         response = self.make_request("GET", endpoint)
         
-
         if not response or "candles" not in response:
             raise Exception("Failed to fetch historical data.")
         
         data = response["candles"]
-        df = pd.DataFrame(data, columns=['time', 'low', 'high', 'open', 'close', 'volume'])
-        # df['time'] = pd.to_datetime(df['time'], unit='s')
+        df = pd.DataFrame(data, columns=['start', 'low', 'high', 'open', 'close', 'volume'])
+        df['start'] = pd.to_numeric(df['start'], errors='coerce')  # Explicitly cast to numeric
+        df['time'] = pd.to_datetime(df['start'], unit='s')
         return df
 
     def calculate_indicators(self, df):
-        df['close'] = pd.to_numeric(df['close'], errors='coerce')  # Ensure 'close' is numeric
-        df['ema50'] = df['close'].ewm(span=self.ema_window[0], adjust=False).mean()
-        df['ema200'] = df['close'].ewm(span=self.ema_window[1], adjust=False).mean()
+        result_df = df.copy()
+        
+        result_df.loc[:, 'close'] = pd.to_numeric(result_df['close'], errors='coerce')
+        result_df.loc[:, 'ema50'] = result_df['close'].ewm(span=self.ema_window[0], adjust=False).mean()
+        result_df.loc[:, 'ema200'] = result_df['close'].ewm(span=self.ema_window[1], adjust=False).mean()
 
-
-        delta = df['close'].diff()
+        delta = result_df['close'].diff()
         gain = delta.where(delta > 0, 0)
         loss = -delta.where(delta < 0, 0)
         avg_gain = gain.rolling(self.rsi_period).mean()
         avg_loss = loss.rolling(self.rsi_period).mean()
-        df['rsi'] = 100 - (100 / (1 + (avg_gain / avg_loss)))
-
-        return df
+        
+        # Handle division by zero in RSI calculation
+        with np.errstate(divide='ignore', invalid='ignore'):
+            rs = avg_gain / avg_loss
+            result_df.loc[:, 'rsi'] = 100 - (100 / (1 + rs))
+        
+        # Replace NaN values in RSI with 50 (neutral)
+        result_df.loc[:, 'rsi'] = result_df['rsi'].fillna(50)
+        
+        return result_df
 
     def generate_signal(self, df):
         latest = df.iloc[-1]
@@ -163,166 +171,219 @@ class CoinbaseBTCStrategy:
 
         return 'buy' if entry_signal else 'sell' if exit_signal else 'hold'
     
-
-
-
-
     def place_limit_order(self, product_id, size, price):
-        size = 0.0001
-        payload = json.dumps({
-            "client_order_id": f"limit-{np.random.randint(100000, 999999)}",
-            "product_id": product_id,
-            "side": "BUY",
-            "order_configuration": {
-            "limit_limit_gtd": {
-                "base_size": f"{size:.8f}",
-                "limit_price": f"{price:.2f}",
-                "end_time": (datetime.now() + timedelta(hours=1)).isoformat(),
-                "post_only": True
-            }
-            }
-        })
-        response = self.make_request("POST", "/api/v3/brokerage/orders", payload)
-        print(response)
-        return response.get("order_id")
-    
-
-    def place_stop_order(self, product_id, size, stop_price):
-        payload = json.dumps({
-            "client_order_id": f"stop-{np.random.randint(100000, 999999)}",
-            "product_id": product_id,
-            "side": "SELL",
-            "order_configuration": {
-                "stop_limit_gtd": {
+        try:
+            payload = json.dumps({
+                "client_order_id": f"limit-{np.random.randint(100000, 999999)}",
+                "product_id": product_id,
+                "side": "BUY",
+                "order_configuration": {
+                "limit_limit_gtd": {
                     "base_size": f"{size:.8f}",
-                    "stop_price": f"{stop_price:.2f}"
+                    "limit_price": f"{price:.2f}",
+                    "end_time": (datetime.now() + timedelta(hours=1)).isoformat(),
+                    "post_only": True
                 }
-            }
-        })
-        response = self.make_request("POST", "/api/v3/brokerage/orders", payload)
-        return response.get("order_id")
+                }
+            })
+            response = self.make_request("POST", "/api/v3/brokerage/orders", payload)
+            print(f"Limit order response: {response}")
+            return response.get("order_id")
+        except Exception as e:
+            print(f"Error placing limit order: {e}")
+            return None
+    
+    def place_stop_order(self, product_id, size, stop_price):
+        try:
+            payload = json.dumps({
+                "client_order_id": f"stop-{np.random.randint(100000, 999999)}",
+                "product_id": product_id,
+                "side": "SELL",
+                "order_configuration": {
+                    "stop_limit_gtd": {
+                        "base_size": f"{size:.8f}",
+                        "stop_price": f"{stop_price:.2f}",
+                        "limit_price": f"{stop_price * 0.99:.2f}",  # Set limit price slightly below stop price
+                        "end_time": (datetime.now() + timedelta(days=30)).isoformat()
+                    }
+                }
+            })
+            response = self.make_request("POST", "/api/v3/brokerage/orders", payload)
+            print(f"Stop order response: {response}")
+            return response.get("order_id")
+        except Exception as e:
+            print(f"Error placing stop order: {e}")
+            return None
+    
     def simulate_oco(self, product_id, size, entry_price, sl_price, tp_price):
-        limit_order_id = self.place_limit_order(product_id, size, tp_price)
-        # stop_order_id = self.place_stop_order(product_id, size, sl_price)
+        limit_order_id = self.place_limit_order(product_id, size, entry_price)
+        stop_order_id = self.place_stop_order(product_id, size, sl_price)
         
-        print(f"Placed Limit Order: {limit_order_id}")
-        # print(f"Placed Stop Order: {stop_order_id}")
-        return
+        if not limit_order_id or not stop_order_id:
+            print("Failed to place one or both orders")
+            return
+        
         print(f"Placed Take-Profit Order: {limit_order_id}")
         print(f"Placed Stop-Loss Order: {stop_order_id}")
 
-        while True:
-            time.sleep(5)  # Check every 5 seconds
-            limit_status = self.make_request("GET", f"/api/v3/brokerage/orders/{limit_order_id}")
-            stop_status = self.make_request("GET", f"/api/v3/brokerage/orders/{stop_order_id}")
+        # Monitor orders
+        try:
+            while True:
+                time.sleep(5)  # Check every 5 seconds
+                limit_status = self.make_request("GET", f"/api/v3/brokerage/orders/{limit_order_id}")
+                stop_status = self.make_request("GET", f"/api/v3/brokerage/orders/{stop_order_id}")
 
-            if limit_status.get("status") == "FILLED":
-                print("Take-Profit filled, canceling Stop-Loss...")
-                self.make_request("POST", f"/api/v3/brokerage/orders/{stop_order_id}/cancel")
-                break
+                if limit_status.get("status") == "FILLED":
+                    print("Take-Profit filled, canceling Stop-Loss...")
+                    self.make_request("POST", f"/api/v3/brokerage/orders/{stop_order_id}/cancel")
+                    break
 
-            if stop_status.get("status") == "FILLED":
-                print("Stop-Loss filled, canceling Take-Profit...")
-                self.make_request("POST", f"/api/v3/brokerage/orders/{limit_order_id}/cancel")
-                break
+                if stop_status.get("status") == "FILLED":
+                    print("Stop-Loss filled, canceling Take-Profit...")
+                    self.make_request("POST", f"/api/v3/brokerage/orders/{limit_order_id}/cancel")
+                    break
+        except Exception as e:
+            print(f"Error monitoring orders: {e}")
+    
     # Execute a trade
     def execute_trade(self, signal, df, product_id="BTC-USD"):
-
-    
-        signal = 'buy'
+        
         if signal == 'buy':
-           
-            
-            accounts = self.make_request("GET", "/api/v3/brokerage/accounts")
-            usd_balance = next((acc['available_balance']['value'] for acc in accounts['accounts'] if acc['currency'] == "USD"), 0)
-            usd_balance = float(usd_balance)
-            
-            print("USD balance:", usd_balance)
-            # if usd_balance <= 0:
-            #     print("Insufficient USD balance.")
-            #     return
+            print("🟢Executing BUY signal")
+            try:
+                accounts = self.make_request("GET", "/api/v3/brokerage/accounts")
+                print("Account balance:", accounts)
+                usd_balance = next((acc['available_balance']['value'] for acc in accounts['accounts'] if acc['currency'] == "USDT"), 0)
+                usd_balance = float(usd_balance)
+                
+                print("USD balance:", usd_balance)
+                if usd_balance <= 0:
+                    print("Insufficient USD balance.")
+                    return
 
-            # Fetch current price
-            ticker = self.make_request("GET", f"/api/v3/brokerage/products/{product_id}/ticker")
-            with open("ticker.json", "w") as f:
-                f.write(json.dumps(ticker))
-            
-            bid_price = float(ticker['best_bid'])
-            ask_price = float(ticker['best_ask'])
-            spread = ask_price - bid_price
-            print(f"Bid: {bid_price}, Ask: {ask_price}, Spread: {spread}")
-            
-            price = ask_price
+                # Fetch current price
+                ticker = self.make_request("GET", f"/api/v3/brokerage/products/{product_id}/ticker")
+                
+                bid_price = float(ticker['best_bid'])
+                ask_price = float(ticker['best_ask'])
+                spread = ask_price - bid_price
+                print(f"Bid: {bid_price}, Ask: {ask_price}, Spread: {spread}")
+                
+                price = ask_price
 
-            print(price)
-            atr = self.calculate_atr(df)
-            sl_price = price - (1.5 * atr.iloc[-1])
-            tp_price = price + (3 * atr.iloc[-1])   # Take-profit price
-            position_size = (self.portfolio_risk * usd_balance) / (price - sl_price)
+                atr = self.calculate_atr(df)
+                sl_price = price - (1.5 * atr.iloc[-1])
+                tp_price = price + (3 * atr.iloc[-1])   # Take-profit price
+                position_size = (self.portfolio_risk * usd_balance) / (price - sl_price)
 
-            print(position_size)
+                # Check for minimum order size
+                if position_size * price < 10:  # Assuming minimum order is $10
+                    print(f"Position size too small: ${position_size * price:.2f}")
+                    return
 
-            trade_volume = position_size * price
-            fees = self.calculate_fees(trade_volume, is_maker=True)
-            print(f"Estimated fees: {fees:.2f} USD")
+                trade_volume = position_size * price
+                fees = self.calculate_fees(trade_volume, is_maker=True)
+                print(f"Estimated fees: {fees:.2f} USD")
 
-            position_size -= fees / price
-            print("Adjusted position size:", position_size)
+                position_size -= fees / price
+                print(f"Buying {position_size:.8f} BTC at {ask_price:.2f}, SL={sl_price:.2f}, TP={tp_price:.2f}")
 
-            print(f"Buying {position_size:.4f} BTC at {ask_price:.2f}, SL={sl_price:.2f}, TP={tp_price:.2f}")
-
-            self.simulate_oco(product_id, position_size, ask_price, sl_price, tp_price)
-
-            # client_order_id = f"{np.random.randint(1000, 9999)}-{np.random.randint(10000, 99999)}-{np.random.randint(100000, 999999)}"  # Unique client order ID
-           
-            # payload = json.dumps({
-            #     "client_order_id": client_order_id,
-            #     "product_id": product_id,
-            #     "side": "BUY",
-            #     "order_configuration": {
-            #         "oco": {  # One-Cancels-Other order
-            #             "base_size": f"{position_size:.8f}",
-            #             "limit_price": f"{price:.2f}",
-            #             "stop_loss": {
-            #                 "stop_price": f"{sl_price:.2f}"
-            #             },
-            #             "take_profit": {
-            #                 "take_profit_price": f"{tp_price:.2f}"
-            #             }
-            #         }
-            #     }
-            # })
-
-            # print("Payload:", payload)
-            # response = self.make_request("POST", "/api/v3/brokerage/orders", payload)
-            # print("Buy order response:", response)
+                self.simulate_oco(product_id, position_size, ask_price, sl_price, tp_price)
+                
+            except Exception as e:
+                print(f"Error executing buy trade: {e}")
 
         elif signal == 'sell':
-            print("Sell logic is not implemented yet.")
+            print("🔴Executing SELL signal")
+            # try:
+            #     # Get BTC balance
+            #     accounts = self.make_request("GET", "/api/v3/brokerage/accounts")
+            #     btc_balance = next((acc['available_balance']['value'] for acc in accounts['accounts'] if acc['currency'] == "BTC"), 0)
+            #     btc_balance = float(btc_balance)
+                
+            #     if btc_balance <= 0:
+            #         print("No BTC balance to sell.")
+            #         return
+                
+            #     # Fetch current price
+            #     ticker = self.make_request("GET", f"/api/v3/brokerage/products/{product_id}/ticker")
+            #     bid_price = float(ticker['best_bid'])
+                
+            #     print(f"Selling {btc_balance:.8f} BTC at {bid_price:.2f}")
+                
+            #     # Place market sell order
+            #     payload = json.dumps({
+            #         "client_order_id": f"sell-{np.random.randint(100000, 999999)}",
+            #         "product_id": product_id,
+            #         "side": "SELL",
+            #         "order_configuration": {
+            #             "market_market_ioc": {
+            #                 "base_size": f"{btc_balance:.8f}"
+            #             }
+            #         }
+            #     })
+                
+            #     response = self.make_request("POST", "/api/v3/brokerage/orders", payload)
+            #     print(f"Sell order response: {response}")
+                
+            # except Exception as e:
+            #     print(f"Error executing sell trade: {e}")
 
     def calculate_atr(self, df, period=14):
-        df['high'] = pd.to_numeric(df['high'], errors='coerce')
-        df['low'] = pd.to_numeric(df['low'], errors='coerce')
-        df['close'] = pd.to_numeric(df['close'], errors='coerce')
-
-        df.dropna(subset=['high', 'low', 'close'], inplace=True)
+        # Create an explicit copy to avoid view vs copy issues
+        df_copy = df.copy()
         
-        high_low = df['high'] - df['low']
-        high_close = (df['high'] - df['close'].shift()).abs()
-        low_close = (df['low'] - df['close'].shift()).abs()
+        # Convert columns to numeric using .loc for proper assignment
+        df_copy.loc[:, 'high'] = pd.to_numeric(df_copy['high'], errors='coerce')
+        df_copy.loc[:, 'low'] = pd.to_numeric(df_copy['low'], errors='coerce')
+        df_copy.loc[:, 'close'] = pd.to_numeric(df_copy['close'], errors='coerce')
+        
+        # Drop NaN values without using inplace
+        df_copy = df_copy.dropna(subset=['high', 'low', 'close'])
+        
+        # Calculate true range
+        high_low = df_copy['high'] - df_copy['low']
+        high_close = (df_copy['high'] - df_copy['close'].shift()).abs()
+        low_close = (df_copy['low'] - df_copy['close'].shift()).abs()
+        
+        # Use pandas concat with axis=1 to combine the series
         tr = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1)
-
+        
+        # Calculate ATR
         atr = tr.rolling(window=period).mean()
+        
         return atr
+    def get_accounts(self):
+        accounts = self.make_request("GET", "/api/v3/brokerage/accounts")
+        print("Account balance:", accounts)   
 
+        usd_balance = next((acc['available_balance']['value'] for acc in accounts['accounts'] if acc['currency'] == "USD"), 0)
+        usd_balance = float(usd_balance)
+                
+        print("USD balance:", usd_balance)    
+        with open('accounts.json', 'w') as f:
+            json.dump(accounts, f)
 if __name__ == "__main__":
-    strategy = CoinbaseBTCStrategy()
-    df = strategy.get_historical_data()
-    df = strategy.calculate_indicators(df)
-    print(df)
-    signal = strategy.generate_signal(df)
-    print(f"Signal: {signal}")
+    try:
 
 
+       
+        strategy = CoinbaseBTCStrategy()
+        # strategy.get_accounts()
 
-    strategy.execute_trade(signal, df)
+        print("Fetching historical data...")
+        df = strategy.get_historical_data()
+        print("Calculating indicators...")
+        df = strategy.calculate_indicators(df)
+        print("Generating signal...")
+        signal = strategy.generate_signal(df)
+        print(f"Signal: {signal}")
+        
+        if signal != 'hold':
+            print(f"Executing {signal} trade...")
+            strategy.execute_trade(signal, df)
+        else:
+            print("No trade signal. Holding current position.")
+            
+    except Exception as e:
+        print(f"Strategy execution error: {e}")
