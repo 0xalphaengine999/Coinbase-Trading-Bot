@@ -3,13 +3,22 @@ from strategy import CoinbaseBTCStrategy
 import requests
 from datetime import datetime
 from threading import Timer
+import dotenv
+import os
+from utils import send_to_telegram
+
+from threading import Thread
+import json
+
+
+
+dotenv.load_dotenv()
+
 
 app = Flask(__name__)
 
 strategy = CoinbaseBTCStrategy()
 
-TELEGRAM_BOT_TOKEN = "7847079080:AAFkYtbmWvVgyisFGIyNxActd9D2uisJ1dI"
-TELEGRAM_CHANNEL_ID = "-1002584499931"
 
 
 def schedule_rebuild_jwt():
@@ -17,22 +26,7 @@ def schedule_rebuild_jwt():
     Timer(1800, schedule_rebuild_jwt).start()
 
 schedule_rebuild_jwt()
-def send_to_telegram(message):
-    """Send message to Telegram channel."""
-    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
-    payload = {
-        "chat_id": TELEGRAM_CHANNEL_ID,
-        "text": message,
-        "parse_mode": "HTML"
-    }
 
-    response = requests.post(url, json=payload)
-    if response.status_code != 200:
-        print(f"Failed to send message to Telegram: {response.text}")
-        return False
-    
-    print("Message sent to Telegram successfully")
-    return True
 
 @app.route('/')
 def home():
@@ -42,6 +36,19 @@ def home():
 @app.route('/signal', methods=['POST'])
 def catch_signal():
     """Execute a trade based on the signal."""
+    with open("config.json", "r") as f:
+        config = json.load(f)
+    TRADING_ENABLED = config["trading_enabled"]
+    print(TRADING_ENABLED)
+
+
+    if not TRADING_ENABLED:
+        message = "<b>🔴 Trading Disabled:</b> Trading bot is currently disabled." \
+                "\n\nTo enable trading, please send the command /trade in your trading bot."
+        send_to_telegram(message)
+        
+        return jsonify({"message": "Trading is disabled."}), 403
+    
     body = request.data.decode("utf-8").strip()
     print("Parsed Text Body:", body)
 
@@ -127,4 +134,5 @@ def catch_signal():
     return jsonify({"message": "Signal received", "body": body}), 200
 
 if __name__ == '__main__':
+    
     app.run(debug=True, port=5000)
