@@ -40,6 +40,8 @@ class CoinbaseBTCStrategy:
         self.jwt_token_tickers = build_jwt(f"GET api.coinbase.com/api/v3/brokerage/products/BTC-GBP/ticker")
         self.jwt_token_orders = build_jwt(f"POST api.coinbase.com/api/v3/brokerage/orders")
 
+      
+
     def set_token_headers(self, jwt_token):
         self.headers = {
             'Content-Type': 'application/json',
@@ -151,26 +153,19 @@ class CoinbaseBTCStrategy:
         BTC_balance = float(BTC_balance)    
         
         return (GBP_balance, BTC_balance)
+    
+
+
 # if __name__ == "__main__":
 #     try:
 
 
-#         signal = "SELL"
 #         strategy = CoinbaseBTCStrategy()
 #         GBP_balance, BTC_balance = strategy.get_balance()
 #         print(f"GBP Balance: {GBP_balance}")
 #         print(f"BTC Balance: {BTC_balance}")
 
-#         if signal == "BUY":
-#             print(f"Buying BTC...")
-#             trading_amount = round(0.3 * GBP_balance, 8)
-#             strategy.trade_buy(trading_amount)
-
-#         elif signal == "SELL":
-#             print(f"Selling BTC...")
-    
-#             print(f"Trading amount: {BTC_balance}")
-#             strategy.trade_sell(BTC_balance)
+        
 
 #     except Exception as e:
 #         print(f"Strategy execution error: {e}")

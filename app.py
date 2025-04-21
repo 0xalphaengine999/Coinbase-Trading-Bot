@@ -21,11 +21,11 @@ strategy = CoinbaseBTCStrategy()
 
 
 
-def schedule_rebuild_jwt():
-    strategy.rebuild_jwt()
-    Timer(1800, schedule_rebuild_jwt).start()
+# def schedule_rebuild_jwt():
+#     strategy.rebuild_jwt()
+#     Timer(1800, schedule_rebuild_jwt).start()
 
-schedule_rebuild_jwt()
+# schedule_rebuild_jwt()
 
 
 @app.route('/')
@@ -50,11 +50,7 @@ def catch_signal():
         return jsonify({"message": "Trading is disabled."}), 403
     
     body = request.data.decode("utf-8").strip()
-    print("Parsed Text Body:", body)
-
-    json_body = request.get_json()
-
-    signal = json_body.get("order")
+    signal = body
     print("Signal:", signal)
 
     message = ""
@@ -62,7 +58,7 @@ def catch_signal():
 
     print("GBP Balance:", GBP_balance)
     print("BTC Balance:", BTC_balance)
-    if signal == "buy":
+    if signal == "BUY":
         trading_amount = round(0.3 * GBP_balance, 2)
         message = f"""
         <b>🚨 NEW TRADING SIGNAL ALERT 🚨</b>
@@ -89,7 +85,7 @@ def catch_signal():
 
 
 
-    elif signal == "sell":
+    elif signal == "SELL":
         if BTC_balance == 0:
             message = f"""
             <b>🚨 NEW TRADING SIGNAL ALERT 🚨</b>
