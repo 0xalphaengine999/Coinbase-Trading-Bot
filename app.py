@@ -21,11 +21,6 @@ strategy = CoinbaseBTCStrategy()
 
 
 
-# def schedule_rebuild_jwt():
-#     strategy.rebuild_jwt()
-#     Timer(1800, schedule_rebuild_jwt).start()
-
-# schedule_rebuild_jwt()
 
 
 @app.route('/')
@@ -39,7 +34,6 @@ def catch_signal():
     with open("config.json", "r") as f:
         config = json.load(f)
     TRADING_ENABLED = config["trading_enabled"]
-    print(TRADING_ENABLED)
 
 
     if not TRADING_ENABLED:
@@ -60,6 +54,7 @@ def catch_signal():
     print("BTC Balance:", BTC_balance)
     if signal == "BUY":
         trading_amount = round(0.3 * GBP_balance, 2)
+        entry_price = strategy.get_btc_gbp_price()
         message = f"""
         <b>🚨 NEW TRADING SIGNAL ALERT 🚨</b>
 
@@ -68,12 +63,21 @@ def catch_signal():
         <b> Current BTC Balance:</b> <code>{BTC_balance} BTC</code>
 
         <b>🟢 Signal:</b> <code>BUY</code>
+        <b>💰 Entry Price:</b> <code>{entry_price} GBP</code>
         <b>⏰ Time:</b> <code>{datetime.now().isoformat()}</code>
         <b>💱 Asset:</b> <code>BTC/GBP</code>
         <b>💸 Amount:</b> <code>{trading_amount} GBP</code>
 
         <b>📊 Strategy Triggered. Executing trade...</b>
         """
+
+        with open("config.json", "r") as f:
+            config = json.load(f)
+        config["GBP_balance"] = GBP_balance
+        with open("config.json", "w") as f:
+            json.dump(config, f, indent=4)
+
+
         try :   
             strategy.trade_buy(trading_amount)
         except Exception as e:
@@ -82,6 +86,10 @@ def catch_signal():
             <b>🚨 NEW TRADING SIGNAL ALERT 🚨</b>
             <b>⚠️ Error:</b> <code>{e}</code>
             """
+        with open("config.json", "r") as f:
+            config = json.load(f)
+        
+
 
 
 
@@ -119,13 +127,48 @@ def catch_signal():
     send_to_telegram(message)
     GBP_balance, BTC_balance = strategy.get_balance()
 
-    message = f"""
-    <b> BALANCE STATUS:</b>
+    if signal == "BUY":
 
-    <b> GBP Balance:</b> <code>{GBP_balance} GBP</code>
-    <b> BTC Balance:</b> <code>{BTC_balance} BTC</code>
-    """
-    send_to_telegram(message)
+        message = f"""
+        <b> BALANCE STATUS:</b>
+
+        <b> GBP Balance:</b> <code>{GBP_balance} GBP</code>
+        <b> BTC Balance:</b> <code>{BTC_balance} BTC</code>
+        """
+        send_to_telegram(message)
+    elif signal == "SELL":
+        with open("config.json", "r") as f:
+            config = json.load(f)
+        buy_GBP_balance = config["GBP_balance"]
+
+        message = f"""
+        <b> BALANCE STATUS:</b>
+
+        <b> GBP Balance:</b> <code>{GBP_balance} GBP</code>
+        <b> BTC Balance:</b> <code>{BTC_balance} BTC</code>
+        """
+        send_to_telegram(message)
+        
+        if GBP_balance > buy_GBP_balance:
+            profit = GBP_balance - buy_GBP_balance
+            message = f"""
+            <b>🟢 Profit Report:</b>
+
+            <b>💰 Profit Amount:</b> <code>{profit} GBP</code>
+            <b>📈 Status:</b> <code>Successful Trade</code>
+            """
+            send_to_telegram(message)
+        else:
+            loss = buy_GBP_balance - GBP_balance
+            message = f"""
+            <b>🔻 Loss Report:</b>
+
+            <b>💸 Loss Amount:</b> <code>{loss} GBP</code>
+            <b>📉 Status:</b> <code>Unfavorable Trade</code>
+            """
+            send_to_telegram(message)
+
+
 
     return jsonify({"message": "Signal received", "body": body}), 200
 

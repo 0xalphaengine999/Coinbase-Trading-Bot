@@ -154,16 +154,35 @@ class CoinbaseBTCStrategy:
         
         return (GBP_balance, BTC_balance)
     
-
+    def get_btc_gbp_price(self):
+        """Fetch the current BTC/GBP price."""
+        try:
+            # Make a request to the ticker endpoint
+            ticker_data = self.make_request("GET", "/api/v3/brokerage/products/BTC-GBP/ticker")
+            
+            # Extract the best bid and best ask prices
+            best_bid = float(ticker_data.get('best_bid', 0))
+            best_ask = float(ticker_data.get('best_ask', 0))
+            
+            # Calculate the mid-market price (average of bid and ask)
+            mid_market_price = (best_bid + best_ask) / 2.0
+            return mid_market_price
+        except Exception as e:
+            print(f"Error fetching BTC/GBP price: {e}")
+            return 0  # Return 0 if there's an error
 
 # if __name__ == "__main__":
 #     try:
 
 
 #         strategy = CoinbaseBTCStrategy()
-#         GBP_balance, BTC_balance = strategy.get_balance()
-#         print(f"GBP Balance: {GBP_balance}")
-#         print(f"BTC Balance: {BTC_balance}")
+
+#         BTC, GBP = strategy.get_balance()
+#         print(f"BTC Balance: {BTC}")
+#         print(f"GBP Balance: {GBP}")
+#         # mid_market_price = strategy.get_btc_gbp_price()
+#         # print(f"price: {mid_market_price}")
+      
 
         
 
