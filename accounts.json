@@ -1,0 +1,689 @@
+{
+  "accounts": [
+    {
+      "uuid": "4e3907a8-9263-5d4d-b836-ffcb16379638",
+      "name": "MATIC Wallet",
+      "currency": "MATIC",
+      "available_balance": {
+        "value": "0",
+        "currency": "MATIC"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2025-03-28T15:30:32.855Z",
+      "updated_at": "2025-03-28T15:30:32.879791Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "MATIC"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "3b1e7cc8-98eb-5a30-aba4-d11b876faa59",
+      "name": "SOL Wallet",
+      "currency": "SOL",
+      "available_balance": {
+        "value": "19.24574023",
+        "currency": "SOL"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2024-10-27T12:09:02.979Z",
+      "updated_at": "2025-05-27T20:02:26.767144Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "SOL"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "07bc28f4-2918-5152-93cb-922e5d89fe65",
+      "name": "ADA Wallet",
+      "currency": "ADA",
+      "available_balance": {
+        "value": "0",
+        "currency": "ADA"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2024-08-05T18:37:35.292Z",
+      "updated_at": "2024-08-05T18:38:03.418Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "ADA"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "1b2e3920-45fc-5af1-9138-7d044723561a",
+      "name": "ATOM Wallet",
+      "currency": "ATOM",
+      "available_balance": {
+        "value": "0",
+        "currency": "ATOM"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2024-07-27T11:36:42.928Z",
+      "updated_at": "2025-01-31T20:46:04.769938Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "ATOM"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "3d55049d-86cb-598a-ab28-d30681298e6d",
+      "name": "BONK Wallet",
+      "currency": "BONK",
+      "available_balance": {
+        "value": "0",
+        "currency": "BONK"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2024-03-25T19:46:14.611Z",
+      "updated_at": "2024-04-06T05:59:11.240Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "BONK"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "2db8ee09-dcaa-5d96-8598-4b30f308293c",
+      "name": "FET Wallet",
+      "currency": "FET",
+      "available_balance": {
+        "value": "0",
+        "currency": "FET"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2023-11-05T18:46:54.790Z",
+      "updated_at": "2023-11-08T18:41:58.717Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "FET"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "992ec8b6-1da5-528e-a9cd-7c087a9fa08b",
+      "name": "ETH2 Wallet",
+      "currency": "ETH2",
+      "available_balance": {
+        "value": "0",
+        "currency": "ETH2"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2023-07-19T12:57:16.329Z",
+      "updated_at": "2023-07-19T12:57:16.430854Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": false,
+      "hold": {
+        "value": "0",
+        "currency": "ETH2"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "b706aee4-53d4-591b-989e-cec160b32d8b",
+      "name": "USDT Wallet",
+      "currency": "USDT",
+      "available_balance": {
+        "value": "0",
+        "currency": "USDT"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2023-01-19T07:04:38.924Z",
+      "updated_at": "2025-05-02T18:12:37.311062Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "USDT"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "4cf29f4a-54f8-579c-b21d-d683f818e6f1",
+      "name": "XRP Wallet",
+      "currency": "XRP",
+      "available_balance": {
+        "value": "0",
+        "currency": "XRP"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2019-08-17T09:44:53.393Z",
+      "updated_at": "2025-06-06T18:30:48.673189Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "XRP"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "5fd7c032-0839-5939-bff3-6c371394219d",
+      "name": "BSV Wallet",
+      "currency": "BSV",
+      "available_balance": {
+        "value": "0",
+        "currency": "BSV"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2019-06-14T04:54:06.039Z",
+      "updated_at": "2019-06-14T04:54:06.039Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": false,
+      "hold": {
+        "value": "0",
+        "currency": "BSV"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "c194ec6f-3df9-5f4a-8a40-5141ffbcf67e",
+      "name": "DAI Wallet",
+      "currency": "DAI",
+      "available_balance": {
+        "value": "0",
+        "currency": "DAI"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-12-19T12:00:56.700Z",
+      "updated_at": "2018-12-19T12:00:56.700Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "DAI"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "9c7e859c-1773-5ded-861b-2ea3a4dac21a",
+      "name": "GNT Wallet",
+      "currency": "GNT",
+      "available_balance": {
+        "value": "0",
+        "currency": "GNT"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-12-19T12:00:56.658Z",
+      "updated_at": "2018-12-19T12:00:56.658Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": false,
+      "hold": {
+        "value": "0",
+        "currency": "GNT"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "a032c07e-c498-5401-b205-a119655a22b8",
+      "name": "MKR Wallet",
+      "currency": "MKR",
+      "available_balance": {
+        "value": "0",
+        "currency": "MKR"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-12-19T12:00:56.625Z",
+      "updated_at": "2018-12-19T12:00:56.625Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "MKR"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "67b85091-70ff-5332-a2ff-d8c0fa84916a",
+      "name": "ZIL Wallet",
+      "currency": "ZIL",
+      "available_balance": {
+        "value": "0",
+        "currency": "ZIL"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-12-19T12:00:56.571Z",
+      "updated_at": "2018-12-19T12:00:56.571Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": false,
+      "hold": {
+        "value": "0",
+        "currency": "ZIL"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "63aca15b-b6cb-5a00-b8cd-218e2bdfe562",
+      "name": "CVC Wallet",
+      "currency": "CVC",
+      "available_balance": {
+        "value": "0",
+        "currency": "CVC"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-12-07T18:20:14.580Z",
+      "updated_at": "2018-12-07T18:20:14.580Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "CVC"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "1a3e35af-4afd-5e89-bcc5-39d9206dedf3",
+      "name": "DNT Wallet",
+      "currency": "DNT",
+      "available_balance": {
+        "value": "0",
+        "currency": "DNT"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-12-07T18:20:14.548Z",
+      "updated_at": "2018-12-07T18:20:14.548Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "DNT"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "19dcb96e-f775-517a-98a6-ff391a6fd5a6",
+      "name": "MANA Wallet",
+      "currency": "MANA",
+      "available_balance": {
+        "value": "0",
+        "currency": "MANA"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-12-07T18:20:14.514Z",
+      "updated_at": "2018-12-07T18:20:14.514Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "MANA"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "d8856168-87f0-56b5-8add-6acea2d0b90a",
+      "name": "LOOM Wallet",
+      "currency": "LOOM",
+      "available_balance": {
+        "value": "0",
+        "currency": "LOOM"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-12-07T18:20:14.389Z",
+      "updated_at": "2018-12-07T18:20:14.389Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "LOOM"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "1832db27-9f55-5d39-a932-cec79628170f",
+      "name": "ZEC Wallet",
+      "currency": "ZEC",
+      "available_balance": {
+        "value": "0",
+        "currency": "ZEC"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-11-30T08:05:14.682Z",
+      "updated_at": "2018-11-30T08:05:17.172Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "ZEC"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "c1decd38-087c-5a9a-a52b-63e64464cefc",
+      "name": "BAT Wallet",
+      "currency": "BAT",
+      "available_balance": {
+        "value": "0",
+        "currency": "BAT"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-11-04T18:02:31.790Z",
+      "updated_at": "2018-11-04T18:02:31.790Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "BAT"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "5d4412fc-dee0-5615-8cc2-cd7d9be7f26c",
+      "name": "USDC Wallet",
+      "currency": "USDC",
+      "available_balance": {
+        "value": "3.72586222397625",
+        "currency": "USDC"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-10-24T09:39:47.713Z",
+      "updated_at": "2025-06-04T15:25:32.164921Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "USDC"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "ca481938-c384-5e40-9829-d7a5c340800d",
+      "name": "PBVAONFR Wallet",
+      "currency": "PBVAONFR",
+      "available_balance": {
+        "value": "0",
+        "currency": "PBVAONFR"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-10-17T05:44:01.702Z",
+      "updated_at": "2018-10-17T05:44:01.702Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": false,
+      "hold": {
+        "value": "0",
+        "currency": "PBVAONFR"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "c7c14c4a-82a0-5110-a210-6c29490a2d1d",
+      "name": "ZRX Wallet",
+      "currency": "ZRX",
+      "available_balance": {
+        "value": "0",
+        "currency": "ZRX"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-10-07T11:38:57.266Z",
+      "updated_at": "2018-10-07T11:38:57.266Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "ZRX"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "02c43a72-20e2-5b74-a6e2-78ab55e6fc4a",
+      "name": "ETC Wallet",
+      "currency": "ETC",
+      "available_balance": {
+        "value": "0",
+        "currency": "ETC"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2018-08-08T14:15:12.308Z",
+      "updated_at": "2018-08-08T14:15:12.308Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "ETC"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "27433c51-5f08-5df4-ac56-c26a63c25f5e",
+      "name": "BCH Wallet",
+      "currency": "BCH",
+      "available_balance": {
+        "value": "0",
+        "currency": "BCH"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2017-12-14T07:05:12.772Z",
+      "updated_at": "2017-12-15T07:09:54.323Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "BCH"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "48b047be-54ac-5a33-b389-9aff4fc2fec4",
+      "name": "LTC Wallet",
+      "currency": "LTC",
+      "available_balance": {
+        "value": "0.00003637",
+        "currency": "LTC"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2017-04-19T04:24:30.323Z",
+      "updated_at": "2023-11-09T19:09:41.878Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "LTC"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "1c746bbe-a74f-55d6-9809-d9e4e3ccd3c9",
+      "name": "ETH Wallet",
+      "currency": "ETH",
+      "available_balance": {
+        "value": "0.0000000045793312",
+        "currency": "ETH"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2016-08-05T01:40:52.224Z",
+      "updated_at": "2024-07-27T11:38:51.428Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "ETH"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "71252d94-f08b-5513-b604-e5b0ce76817a",
+      "name": "GBP Wallet",
+      "currency": "GBP",
+      "available_balance": {
+        "value": "0.0043200962283",
+        "currency": "GBP"
+      },
+      "default": false,
+      "active": true,
+      "created_at": "2015-11-04T15:30:40.186Z",
+      "updated_at": "2025-05-24T18:59:18.556Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_FIAT",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "GBP"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "d4d2aaa2-0e8d-5be7-89e1-cbf12f9a2988",
+      "name": "EUR Wallet",
+      "currency": "EUR",
+      "available_balance": {
+        "value": "0",
+        "currency": "EUR"
+      },
+      "default": false,
+      "active": true,
+      "created_at": "2015-11-04T15:30:40.112Z",
+      "updated_at": "2015-11-04T15:30:40.112Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_FIAT",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "EUR"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "0acd5e25-0ecd-53b8-a2d6-3818168159d9",
+      "name": "BTC Vault",
+      "currency": "BTC",
+      "available_balance": {
+        "value": "0",
+        "currency": "BTC"
+      },
+      "default": false,
+      "active": true,
+      "created_at": "2015-11-04T15:02:48.174Z",
+      "updated_at": "2015-12-27T12:11:57.597Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_VAULT",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "BTC"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    },
+    {
+      "uuid": "ddb0d452-b16e-5aa7-b035-69aa7657371a",
+      "name": "BTC Wallet",
+      "currency": "BTC",
+      "available_balance": {
+        "value": "0",
+        "currency": "BTC"
+      },
+      "default": true,
+      "active": true,
+      "created_at": "2015-11-04T15:02:48.128Z",
+      "updated_at": "2025-05-22T06:39:41.489182Z",
+      "deleted_at": null,
+      "type": "ACCOUNT_TYPE_CRYPTO",
+      "ready": true,
+      "hold": {
+        "value": "0",
+        "currency": "BTC"
+      },
+      "retail_portfolio_id": "d5f614dd-4fba-5e7c-9c28-7ffabde61b88",
+      "platform": "ACCOUNT_PLATFORM_CONSUMER"
+    }
+  ],
+  "has_next": false,
+  "cursor": "",
+  "size": 31
+}

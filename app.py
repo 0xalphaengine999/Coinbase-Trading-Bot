@@ -1,5 +1,5 @@
 from flask import Flask, request, jsonify
-from strategy import CoinbaseBTCStrategy
+from strategy import CoinbaseSOLStrategy
 import requests
 from datetime import datetime
 from threading import Timer
@@ -17,7 +17,7 @@ dotenv.load_dotenv()
 
 app = Flask(__name__)
 
-strategy = CoinbaseBTCStrategy()
+strategy = CoinbaseSOLStrategy()
 
 
 
@@ -25,7 +25,7 @@ strategy = CoinbaseBTCStrategy()
 
 @app.route('/')
 def home():
-    return jsonify({"message": "Coinbase Trading Bot API is running!"})
+    return jsonify({"message": "Coinbase SOL-USDT Trading Bot API is running!"})
 
 
 @app.route('/signal', methods=['POST'])
@@ -48,122 +48,121 @@ def catch_signal():
     print("Signal:", signal)
 
     message = ""
-    GBP_balance, BTC_balance = strategy.get_balance()
+    USDT_balance, SOL_balance = strategy.get_balance()
+    trading_sol_size = round(SOL_balance, 3)
 
-    print("GBP Balance:", GBP_balance)
-    print("BTC Balance:", BTC_balance)
+    print("USDT Balance:", USDT_balance)
+    print("SOL Balance:", SOL_balance)
     if signal == "BUY":
-        trading_amount = round(0.3 * GBP_balance, 2)
-        entry_price = strategy.get_btc_gbp_price()
+        entry_price = strategy.get_sol_usdt_price()
         message = f"""
         <b>🚨 NEW TRADING SIGNAL ALERT 🚨</b>
 
-
-        <b> Current GBP Balance:</b> <code>{GBP_balance} GBP</code>
-        <b> Current BTC Balance:</b> <code>{BTC_balance} BTC</code>
+        <b> Current USDT Balance:</b> <code>{USDT_balance} USDT</code>
+        <b> Current SOL Balance:</b> <code>{SOL_balance} SOL</code>
 
         <b>🟢 Signal:</b> <code>BUY</code>
-        <b>💰 Entry Price:</b> <code>{entry_price} GBP</code>
+        <b>💰 Entry Price:</b> <code>{entry_price} USDT</code>
         <b>⏰ Time:</b> <code>{datetime.now().isoformat()}</code>
-        <b>💱 Asset:</b> <code>BTC/GBP</code>
-        <b>💸 Amount:</b> <code>{trading_amount} GBP</code>
+        <b>💱 Asset:</b> <code>SOL/USDT</code>
+        <b>💸 Amount:</b> <code>{trading_sol_size} SOL</code>
 
         <b>📊 Strategy Triggered. Executing trade...</b>
         """
 
         with open("config.json", "r") as f:
             config = json.load(f)
-        config["GBP_balance"] = GBP_balance
+        config["USDT_balance"] = USDT_balance
         with open("config.json", "w") as f:
             json.dump(config, f, indent=4)
 
-
-        try :   
-            strategy.trade_buy(trading_amount)
+        try:   
+            success, response = strategy.buy_sol_usdt_perp(trading_sol_size)
+            if not success:
+                return jsonify({"message": "Trade failed", "error": response}), 400
         except Exception as e:
             print(f"Strategy execution error: {e}")
             message = f"""
             <b>🚨 NEW TRADING SIGNAL ALERT 🚨</b>
             <b>⚠️ Error:</b> <code>{e}</code>
             """
-        with open("config.json", "r") as f:
-            config = json.load(f)
-        
-
-
-
+            return jsonify({"message": "Trade failed", "error": str(e)}), 400
 
     elif signal == "SELL":
-        if BTC_balance == 0:
+        
+        if SOL_balance == 0:
             message = f"""
             <b>🚨 NEW TRADING SIGNAL ALERT 🚨</b>
-            <b>⚠️ Error:</b> <code>No BTC balance available to sell.</code>
+            <b>⚠️ Error:</b> <code>No SOL balance available to sell.</code>
             """
             send_to_telegram(message)
-            return jsonify({"message": "No BTC balance available to sell."}), 400
+            return jsonify({"message": "No SOL balance available to sell."}), 400
         
         message = f"""
         <b>🚨 NEW TRADING SIGNAL ALERT 🚨</b>
 
-        <b> Current GBP Balance:</b> <code>{GBP_balance} GBP</code>
-        <b> Current BTC Balance:</b> <code>{BTC_balance} BTC</code>
+        <b> Current USDT Balance:</b> <code>{USDT_balance} USDT</code>
+        <b> Current SOL Balance:</b> <code>{SOL_balance} SOL</code>
 
         <b>🔴 Signal:</b> <code>SELL</code>
         <b>⏰ Time:</b> <code>{datetime.now().isoformat()}</code>
-        <b>💱 Asset:</b> <code>BTC/GBP</code>
-        <b>💸 Amount:</b> <code>{BTC_balance} BTC</code>
+        <b>💱 Asset:</b> <code>SOL/USDT</code>
+        <b>💸 Amount:</b> <code>{SOL_balance} SOL</code>
 
         <b>📊 Strategy Triggered. Executing trade...</b>
         """
         try:
-            strategy.trade_sell(BTC_balance)
+            success, response = strategy.sell_sol_usdt_perp(trading_sol_size)
+            if not success:
+                return jsonify({"message": "Trade failed", "error": response}), 400
         except Exception as e:
             print(f"Strategy execution error: {e}")
             message = f"""
             <b>🚨 NEW TRADING SIGNAL ALERT 🚨</b>
             <b>⚠️ Error:</b> <code>{e}</code>
             """
+            return jsonify({"message": "Trade failed", "error": str(e)}), 400
 
     send_to_telegram(message)
-    GBP_balance, BTC_balance = strategy.get_balance()
+    USDT_balance, SOL_balance = strategy.get_balance()
 
     if signal == "BUY":
 
         message = f"""
         <b> BALANCE STATUS:</b>
 
-        <b> GBP Balance:</b> <code>{GBP_balance} GBP</code>
-        <b> BTC Balance:</b> <code>{BTC_balance} BTC</code>
+        <b> USDT Balance:</b> <code>{USDT_balance} USDT</code>
+        <b> SOL Balance:</b> <code>{SOL_balance} SOL</code>
         """
         send_to_telegram(message)
     elif signal == "SELL":
         with open("config.json", "r") as f:
             config = json.load(f)
-        buy_GBP_balance = config["GBP_balance"]
+        buy_USDT_balance = config["USDT_balance"]
 
         message = f"""
         <b> BALANCE STATUS:</b>
 
-        <b> GBP Balance:</b> <code>{GBP_balance} GBP</code>
-        <b> BTC Balance:</b> <code>{BTC_balance} BTC</code>
+        <b> USDT Balance:</b> <code>{USDT_balance} USDT</code>
+        <b> SOL Balance:</b> <code>{SOL_balance} SOL</code>
         """
         send_to_telegram(message)
         
-        if GBP_balance > buy_GBP_balance:
-            profit = GBP_balance - buy_GBP_balance
+        if USDT_balance > buy_USDT_balance:
+            profit = USDT_balance - buy_USDT_balance
             message = f"""
             <b>🟢 Profit Report:</b>
 
-            <b>💰 Profit Amount:</b> <code>{profit} GBP</code>
+            <b>💰 Profit Amount:</b> <code>{profit} USDT</code>
             <b>📈 Status:</b> <code>Successful Trade</code>
             """
             send_to_telegram(message)
         else:
-            loss = buy_GBP_balance - GBP_balance
+            loss = buy_USDT_balance - USDT_balance
             message = f"""
             <b>🔻 Loss Report:</b>
 
-            <b>💸 Loss Amount:</b> <code>{loss} GBP</code>
+            <b>💸 Loss Amount:</b> <code>{loss} USDT</code>
             <b>📉 Status:</b> <code>Unfavorable Trade</code>
             """
             send_to_telegram(message)
